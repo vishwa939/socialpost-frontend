@@ -28,8 +28,8 @@ export default function SignupPage() {
       setError('Username must be at least 3 characters.');
       return;
     }
-    if (form.password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (form.password.length < 8 || !/(?=.*[A-Za-z])(?=.*\d)/.test(form.password)) {
+      setError('Password must be at least 8 characters and include a letter and a number.');
       return;
     }
 
@@ -94,9 +94,9 @@ export default function SignupPage() {
               name="password"
               value={form.password}
               onChange={handleChange}
-              placeholder="Minimum 6 characters"
+              placeholder="Min 8 chars (letter + number)"
               autoComplete="new-password"
-              minLength={6}
+              minLength={8}
               required
             />
           </label>

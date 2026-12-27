@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   addCommentRequest,
   createPostRequest,
@@ -28,6 +28,7 @@ export function useFeed() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const requestIdRef = useRef(0);
 
   // Debounce search queries to avoid spamming the backend
   useEffect(() => {
@@ -46,6 +47,13 @@ export function useFeed() {
 
   const loadFeed = useCallback(
     async ({ targetPage = 1, append = false } = {}) => {
+      // Avoid firing a 401 request when transitioning out of "mine" on logout
+      if (filter === 'mine' && !isAuthenticated) {
+        return;
+      }
+
+      const requestId = ++requestIdRef.current;
+
       if (append) {
         setLoadingMore(true);
       } else {
@@ -61,6 +69,9 @@ export function useFeed() {
           search: debouncedSearch,
         });
 
+        // Ignore stale out-of-order responses
+        if (requestId !== requestIdRef.current) return;
+
         setPosts((prev) => {
           if (!append) return data.posts;
           const existingIds = new Set(prev.map((p) => p._id));
@@ -71,13 +82,16 @@ export function useFeed() {
         setTotalPosts(data.pagination.totalPosts);
         setHasMore(data.pagination.hasMore);
       } catch (err) {
+        if (requestId !== requestIdRef.current) return;
         setError(getErrorMessage(err, 'Failed to load feed.'));
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
-    [filter, debouncedSearch]
+    [filter, debouncedSearch, isAuthenticated]
   );
 
   useEffect(() => {

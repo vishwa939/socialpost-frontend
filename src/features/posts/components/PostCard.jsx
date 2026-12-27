@@ -28,7 +28,9 @@ export default function PostCard({
   const [savingEdit, setSavingEdit] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const isOwner = Boolean(user && post.username === user.username);
+  const isOwner = Boolean(
+    user && (post.author ? String(post.author) === String(user.id) : post.username === user.username)
+  );
   const isLiked = Boolean(user && post.likes.includes(user.username));
   const imageUrl = resolveMediaUrl(post.image);
 

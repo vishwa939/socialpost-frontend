@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getMeRequest, loginRequest, signupRequest } from '../api/authApi.js';
 
 const AuthContext = createContext(null);
@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+  const skipNextHydrateRef = useRef(false);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -20,6 +21,11 @@ export function AuthProvider({ children }) {
 
     async function hydrateUser() {
       if (!token) {
+        setAuthLoading(false);
+        return;
+      }
+      if (skipNextHydrateRef.current) {
+        skipNextHydrateRef.current = false;
         setAuthLoading(false);
         return;
       }
@@ -47,6 +53,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await loginRequest(credentials);
+    skipNextHydrateRef.current = true;
     localStorage.setItem(TOKEN_KEY, data.token);
     setToken(data.token);
     setUser(data.user);
@@ -55,6 +62,7 @@ export function AuthProvider({ children }) {
 
   const signup = useCallback(async (payload) => {
     const data = await signupRequest(payload);
+    skipNextHydrateRef.current = true;
     localStorage.setItem(TOKEN_KEY, data.token);
     setToken(data.token);
     setUser(data.user);

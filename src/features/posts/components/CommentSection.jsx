@@ -10,7 +10,20 @@ export default function CommentSection({ post, onAddComment, onDeleteComment }) 
 
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
+
+  const handleDelete = async (commentId) => {
+    setDeletingId(commentId);
+    setError('');
+    try {
+      await onDeleteComment(post._id, commentId);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not delete comment.'));
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,11 +73,12 @@ export default function CommentSection({ post, onAddComment, onDeleteComment }) 
                       <button
                         type="button"
                         className="comment-item__delete"
-                        onClick={() => onDeleteComment(post._id, comment._id)}
+                        onClick={() => handleDelete(comment._id)}
+                        disabled={deletingId === comment._id}
                         aria-label="Delete comment"
                         title="Delete comment"
                       >
-                        Delete
+                        {deletingId === comment._id ? '...' : 'Delete'}
                       </button>
                     )}
                   </div>
