@@ -1,0 +1,233 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  addCommentRequest,
+  createPostRequest,
+  deleteCommentRequest,
+  deletePostRequest,
+  fetchPostsRequest,
+  toggleLikeRequest,
+  updatePostRequest,
+} from '../api/postsApi.js';
+import { getErrorMessage } from '../../../shared/api/axiosClient.js';
+import { useAuth } from '../../auth/context/AuthContext.jsx';
+import { useToast } from '../../../shared/context/ToastContext.jsx';
+
+const PAGE_SIZE = 10;
+
+export function useFeed() {
+  const { user, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
+
+  const [posts, setPosts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPosts, setTotalPosts] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState('');
+
+  // Debounce search queries to avoid spamming the backend
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Reset to "all" if user logs out while viewing "mine"
+  useEffect(() => {
+    if (!isAuthenticated && filter === 'mine') {
+      setFilter('all');
+    }
+  }, [isAuthenticated, filter]);
+
+  const loadFeed = useCallback(
+    async ({ targetPage = 1, append = false } = {}) => {
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
+      setError('');
+
+      try {
+        const data = await fetchPostsRequest({
+          page: targetPage,
+          limit: PAGE_SIZE,
+          filter,
+          search: debouncedSearch,
+        });
+
+        setPosts((prev) => {
+          if (!append) return data.posts;
+          const existingIds = new Set(prev.map((p) => p._id));
+          const uniqueNext = data.posts.filter((p) => !existingIds.has(p._id));
+          return [...prev, ...uniqueNext];
+        });
+        setPage(data.pagination.page);
+        setTotalPosts(data.pagination.totalPosts);
+        setHasMore(data.pagination.hasMore);
+      } catch (err) {
+        setError(getErrorMessage(err, 'Failed to load feed.'));
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [filter, debouncedSearch]
+  );
+
+  useEffect(() => {
+    loadFeed({ targetPage: 1, append: false });
+  }, [loadFeed]);
+
+  const loadMore = useCallback(() => {
+    if (loadingMore || !hasMore) return;
+    loadFeed({ targetPage: page + 1, append: true });
+  }, [loadingMore, hasMore, page, loadFeed]);
+
+  const createPost = useCallback(
+    async (formData) => {
+      const data = await createPostRequest(formData);
+      if (filter !== 'popular' && !debouncedSearch) {
+        setPosts((prev) => [data.post, ...prev]);
+        setTotalPosts((prev) => prev + 1);
+      } else {
+        loadFeed({ targetPage: 1, append: false });
+      }
+      showToast('Post published!', 'success');
+      return data.post;
+    },
+    [filter, debouncedSearch, loadFeed, showToast]
+  );
+
+  const updatePost = useCallback(
+    async (postId, text) => {
+      const data = await updatePostRequest(postId, text);
+      setPosts((prev) =>
+        prev.map((item) => (item._id === postId ? data.post : item))
+      );
+      showToast('Post updated.', 'success');
+      return data.post;
+    },
+    [showToast]
+  );
+
+  const deletePost = useCallback(
+    async (postId) => {
+      await deletePostRequest(postId);
+      setPosts((prev) => prev.filter((item) => item._id !== postId));
+      setTotalPosts((prev) => Math.max(0, prev - 1));
+      showToast('Post deleted.', 'info');
+    },
+    [showToast]
+  );
+
+  // Optimistic like toggle so UI reacts instantaneously
+  const toggleLike = useCallback(
+    async (postId) => {
+      if (!user) return;
+      const username = user.username;
+      let previousSnapshot = null;
+
+      setPosts((prev) =>
+        prev.map((post) => {
+          if (post._id !== postId) return post;
+          previousSnapshot = post;
+          const alreadyLiked = post.likes.includes(username);
+          const nextLikes = alreadyLiked
+            ? post.likes.filter((name) => name !== username)
+            : [...post.likes, username];
+          return {
+            ...post,
+            likes: nextLikes,
+            likesCount: nextLikes.length,
+          };
+        })
+      );
+
+      try {
+        const data = await toggleLikeRequest(postId);
+        setPosts((prev) =>
+          prev.map((post) =>
+            post._id === postId
+              ? { ...post, likes: data.likes, likesCount: data.likesCount }
+              : post
+          )
+        );
+      } catch (err) {
+        if (previousSnapshot) {
+          setPosts((prev) =>
+            prev.map((post) => (post._id === postId ? previousSnapshot : post))
+          );
+        }
+        showToast(getErrorMessage(err, 'Could not update like.'), 'error');
+      }
+    },
+    [user, showToast]
+  );
+
+  const addComment = useCallback(
+    async (postId, text) => {
+      const data = await addCommentRequest(postId, text);
+      setPosts((prev) =>
+        prev.map((post) => {
+          if (post._id !== postId) return post;
+          const nextComments = [...post.comments, data.comment];
+          return {
+            ...post,
+            comments: nextComments,
+            commentsCount: data.commentsCount,
+          };
+        })
+      );
+      showToast('Comment added.', 'success');
+      return data.comment;
+    },
+    [showToast]
+  );
+
+  const deleteComment = useCallback(
+    async (postId, commentId) => {
+      const data = await deleteCommentRequest(postId, commentId);
+      setPosts((prev) =>
+        prev.map((post) => {
+          if (post._id !== postId) return post;
+          const nextComments = post.comments.filter((c) => c._id !== commentId);
+          return {
+            ...post,
+            comments: nextComments,
+            commentsCount: data.commentsCount,
+          };
+        })
+      );
+      showToast('Comment removed.', 'info');
+    },
+    [showToast]
+  );
+
+  return {
+    posts,
+    totalPosts,
+    hasMore,
+    filter,
+    setFilter,
+    searchInput,
+    setSearchInput,
+    debouncedSearch,
+    loading,
+    loadingMore,
+    error,
+    reload: () => loadFeed({ targetPage: 1, append: false }),
+    loadMore,
+    createPost,
+    updatePost,
+    deletePost,
+    toggleLike,
+    addComment,
+    deleteComment,
+  };
+}
