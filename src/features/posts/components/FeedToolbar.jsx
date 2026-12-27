@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
+import { CloseIcon, SearchIcon } from '../../../shared/components/Icons.jsx';
 
 export default function FeedToolbar({
   filter,
@@ -20,6 +21,27 @@ export default function FeedToolbar({
 
   return (
     <div className="feed-toolbar">
+      <div className="feed-search">
+        <SearchIcon size={16} className="feed-search__icon" />
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Search"
+          aria-label="Search posts or users"
+        />
+        {searchInput && (
+          <button
+            type="button"
+            className="feed-search__clear"
+            onClick={() => onSearchChange('')}
+            aria-label="Clear search"
+          >
+            <CloseIcon size={14} />
+          </button>
+        )}
+      </div>
+
       <div className="feed-tabs" role="tablist" aria-label="Filter posts">
         <button
           type="button"
@@ -48,19 +70,6 @@ export default function FeedToolbar({
         >
           My Posts
         </button>
-      </div>
-
-      <div className="feed-search">
-        <span className="feed-search__icon" aria-hidden="true">
-          🔍
-        </span>
-        <input
-          type="search"
-          value={searchInput}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search posts or users..."
-          aria-label="Search posts or users"
-        />
       </div>
     </div>
   );

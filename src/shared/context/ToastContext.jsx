@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useState } from 'react';
+import { CloseIcon } from '../components/Icons.jsx';
 
 const ToastContext = createContext(null);
 
@@ -24,6 +25,7 @@ export function ToastProvider({ children }) {
       <div className="toast-container" aria-live="polite" aria-atomic="true">
         {toasts.map((toast) => (
           <div key={toast.id} className={`toast toast--${toast.type}`}>
+            <span className="toast__dot" aria-hidden="true" />
             <span>{toast.message}</span>
             <button
               type="button"
@@ -31,7 +33,7 @@ export function ToastProvider({ children }) {
               onClick={() => removeToast(toast.id)}
               aria-label="Dismiss notification"
             >
-              ×
+              <CloseIcon size={14} />
             </button>
           </div>
         ))}

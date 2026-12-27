@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext.jsx';
+import { FlameIcon, HomeIcon, PlusSquareIcon, UserIcon } from './Icons.jsx';
 
-export default function BottomNav({ activeFilter = 'all', onSelectFilter, onFocusComposer }) {
+export default function BottomNav({ activeFilter = 'all', onSelectFilter, onOpenCreate }) {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
@@ -19,7 +20,7 @@ export default function BottomNav({ activeFilter = 'all', onSelectFilter, onFocu
       navigate('/login');
       return;
     }
-    onFocusComposer?.();
+    onOpenCreate?.();
   };
 
   return (
@@ -32,17 +33,8 @@ export default function BottomNav({ activeFilter = 'all', onSelectFilter, onFocu
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       >
-        <span className="bottom-nav__icon" aria-hidden="true">🏠</span>
+        <HomeIcon size={22} filled={activeFilter === 'all'} />
         <span>Feed</span>
-      </button>
-
-      <button
-        type="button"
-        className="bottom-nav__item"
-        onClick={handleCreateClick}
-      >
-        <span className="bottom-nav__icon" aria-hidden="true">➕</span>
-        <span>Post</span>
       </button>
 
       <button
@@ -53,8 +45,13 @@ export default function BottomNav({ activeFilter = 'all', onSelectFilter, onFocu
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       >
-        <span className="bottom-nav__icon" aria-hidden="true">🔥</span>
-        <span>Top</span>
+        <FlameIcon size={22} filled={activeFilter === 'popular'} />
+        <span>Most Liked</span>
+      </button>
+
+      <button type="button" className="bottom-nav__item" onClick={handleCreateClick}>
+        <PlusSquareIcon size={22} />
+        <span>Create</span>
       </button>
 
       <button
@@ -62,8 +59,8 @@ export default function BottomNav({ activeFilter = 'all', onSelectFilter, onFocu
         className={`bottom-nav__item ${activeFilter === 'mine' ? 'is-active' : ''}`}
         onClick={handleMineClick}
       >
-        <span className="bottom-nav__icon" aria-hidden="true">👤</span>
-        <span>{isAuthenticated ? 'Mine' : 'Log in'}</span>
+        <UserIcon size={22} filled={activeFilter === 'mine'} />
+        <span>{isAuthenticated ? 'Profile' : 'Log in'}</span>
       </button>
     </nav>
   );

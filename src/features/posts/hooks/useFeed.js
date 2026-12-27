@@ -29,6 +29,7 @@ export function useFeed() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const requestIdRef = useRef(0);
+  const likingIdsRef = useRef(new Set());
 
   // Debounce search queries to avoid spamming the backend
   useEffect(() => {
@@ -140,10 +141,12 @@ export function useFeed() {
     [showToast]
   );
 
-  // Optimistic like toggle so UI reacts instantaneously
+  // Optimistic like toggle with per-post in-flight guard against rapid double-clicks
   const toggleLike = useCallback(
     async (postId) => {
-      if (!user) return;
+      if (!user || likingIdsRef.current.has(postId)) return;
+      likingIdsRef.current.add(postId);
+
       const username = user.username;
       let previousSnapshot = null;
 
@@ -179,6 +182,8 @@ export function useFeed() {
           );
         }
         showToast(getErrorMessage(err, 'Could not update like.'), 'error');
+      } finally {
+        likingIdsRef.current.delete(postId);
       }
     },
     [user, showToast]

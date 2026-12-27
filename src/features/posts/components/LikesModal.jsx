@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
+import { CloseIcon } from '../../../shared/components/Icons.jsx';
 
 export default function LikesModal({ likes = [], onClose }) {
   useEffect(() => {
@@ -11,19 +12,26 @@ export default function LikesModal({ likes = [], onClose }) {
   }, [onClose]);
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+    <div
+      className="modal-backdrop"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Likes"
+    >
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-card__header">
-          <h3>Liked by ({likes.length})</h3>
+          <h3>Likes</h3>
           <button
             type="button"
-            className="modal-card__close"
+            className="btn-icon"
             onClick={onClose}
             aria-label="Close likes list"
           >
-            ×
+            <CloseIcon size={18} />
           </button>
         </div>
+
         <div className="modal-card__body">
           {likes.length === 0 ? (
             <p className="comments__empty">Be the first to like this post.</p>
@@ -31,17 +39,26 @@ export default function LikesModal({ likes = [], onClose }) {
             <ul className="likes-list">
               {likes.map((username) => (
                 <li key={username} className="likes-list__item">
-                  <span
-                    className="avatar avatar--sm"
-                    style={{ backgroundColor: getAvatarColor(username) }}
-                  >
-                    {getInitials(username)}
+                  <span className="avatar-ring">
+                    <span
+                      className="avatar avatar--sm"
+                      style={{ backgroundColor: getAvatarColor(username) }}
+                    >
+                      {getInitials(username)}
+                    </span>
                   </span>
-                  <span>{username}</span>
+                  <div className="likes-list__meta">
+                    <span className="likes-list__name">{username}</span>
+                    <span className="likes-list__sub">Liked this post</span>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
+        </div>
+
+        <div className="modal-card__footer">
+          Total: {likes.length} {likes.length === 1 ? 'person' : 'people'} liked this post
         </div>
       </div>
     </div>

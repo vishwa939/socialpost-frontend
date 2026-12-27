@@ -1,54 +1,129 @@
-@media (max-width: 640px) {
-  .main-container {
-    padding: 14px 12px 84px;
+/* Tablet: Compact icon-rail sidebar, hide right panel */
+@media (max-width: 1120px) {
+  .feed-layout {
+    grid-template-columns: minmax(0, 560px);
+    gap: 0;
+    padding: 20px 20px 64px;
   }
 
-  .navbar__username {
+  .right-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 72px;
+    padding: 22px 10px;
+    align-items: center;
+  }
+
+  .sidebar__brand {
+    padding: 0;
+    text-align: center;
+  }
+
+  .sidebar__brand .wordmark-full {
     display: none;
   }
 
-  .navbar__user {
-    padding: 2px;
-    border: none;
-    background: transparent;
+  .sidebar__brand .wordmark-short {
+    display: inline-block;
+  }
+
+  .sidebar__link {
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .sidebar__label {
+    display: none;
+  }
+
+  .feed-layout {
+    margin-left: 72px;
+  }
+}
+
+/* Hide short wordmark by default on full desktop */
+.wordmark-short {
+  display: none;
+}
+
+/* Mobile: Sticky top bar, edge-to-edge feed, bottom nav */
+@media (max-width: 767px) {
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-navbar {
+    display: flex;
   }
 
   .bottom-nav {
     display: flex;
   }
 
-  .feed-toolbar {
-    flex-direction: column;
-    align-items: stretch;
+  .feed-layout {
+    margin-left: 0;
+    padding: 12px 0 76px;
+    grid-template-columns: 1fr;
   }
 
-  .feed-tabs {
-    width: 100%;
-    justify-content: space-between;
+  .feed-column {
+    gap: 12px;
   }
 
-  .feed-tab {
-    flex: 1;
-    text-align: center;
+  .feed-toolbar,
+  .composer-trigger,
+  .guest-banner,
+  .feed-error,
+  .empty-state {
+    margin: 0 12px;
+  }
+
+  .post-card {
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
+
+  .skeleton-card {
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .composer-modal {
+    grid-template-columns: 1fr;
+    max-height: 92vh;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-sm);
+  }
+
+  .composer-modal__media {
+    min-height: 220px;
+    max-height: 300px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lightbox-card {
+    grid-template-columns: 1fr;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .lightbox-card__media {
+    max-height: 55vh;
   }
 
   .toast-container {
-    left: 12px;
-    right: 12px;
-    max-width: none;
-  }
-}
-
-@media (max-width: 420px) {
-  .post-card {
-    padding: 14px;
-  }
-
-  .composer {
-    padding: 14px;
-  }
-
-  .auth-card {
-    padding: 24px 18px;
+    top: 66px;
+    width: calc(100% - 24px);
   }
 }
