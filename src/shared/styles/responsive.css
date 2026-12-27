@@ -1,4 +1,9 @@
-/* Tablet: Compact icon-rail sidebar, hide right panel */
+/* Hide short wordmark by default on full desktop */
+.wordmark-short {
+  display: none;
+}
+
+/* Tablet: Hide right panel, keep feed comfortably centered */
 @media (max-width: 1120px) {
   .feed-layout {
     grid-template-columns: minmax(0, 560px);
@@ -11,6 +16,7 @@
   }
 }
 
+/* Narrow Tablet: Compact icon-rail sidebar */
 @media (max-width: 900px) {
   .sidebar {
     width: 72px;
@@ -40,17 +46,13 @@
     display: none;
   }
 
-  .feed-layout {
+  .feed-layout,
+  .profile-layout {
     margin-left: 72px;
   }
 }
 
-/* Hide short wordmark by default on full desktop */
-.wordmark-short {
-  display: none;
-}
-
-/* Mobile: Sticky top bar, edge-to-edge feed, bottom nav */
+/* Mobile: Sticky top bar, edge-to-edge feed, stacked modals, bottom nav */
 @media (max-width: 767px) {
   .sidebar {
     display: none;
@@ -66,8 +68,9 @@
 
   .feed-layout {
     margin-left: 0;
-    padding: 12px 0 76px;
-    grid-template-columns: 1fr;
+    padding: 12px 0 calc(84px + env(safe-area-inset-bottom, 0px));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .feed-column {
@@ -82,48 +85,207 @@
     margin: 0 12px;
   }
 
-  .post-card {
-    border-left: none;
-    border-right: none;
-    border-radius: 0;
+  .feed-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
   }
 
+  .feed-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .post-card,
   .skeleton-card {
     border-left: none;
     border-right: none;
     border-radius: 0;
   }
 
+  .post-card__image {
+    max-height: 460px;
+  }
+
+  /* Prevent unwanted iOS Safari zoom on input focus */
+  input,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Profile mobile layout */
+  .profile-layout {
+    margin-left: 0;
+    padding: 18px 12px calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .profile-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 4px 4px 20px;
+  }
+
+  .avatar--profile {
+    width: 76px;
+    height: 76px;
+    font-size: 1.75rem;
+    border-width: 3px;
+  }
+
+  .profile-username {
+    font-size: 1.25rem;
+  }
+
+  .profile-stats {
+    gap: 14px;
+    font-size: 0.86rem;
+  }
+
+  .profile-grid {
+    gap: 4px;
+  }
+
+  .profile-tile--text {
+    padding: 10px;
+  }
+
+  .profile-tile__caption {
+    font-size: 0.78rem;
+  }
+
+  /* Modals stack cleanly and scroll smoothly on short screens */
   .modal-backdrop {
-    padding: 12px;
+    padding: 10px;
     align-items: flex-end;
   }
 
   .composer-modal {
-    grid-template-columns: 1fr;
     max-height: 92vh;
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-sm);
+    overflow-y: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-xs);
+  }
+
+  .composer-modal__grid {
+    grid-template-columns: 1fr;
+    min-height: 0;
   }
 
   .composer-modal__media {
-    min-height: 220px;
-    max-height: 300px;
     border-right: none;
     border-bottom: 1px solid var(--border);
+    padding: 14px;
+  }
+
+  .composer-dropzone {
+    min-height: 160px;
+    padding: 16px;
+  }
+
+  .composer-modal__preview img {
+    max-height: 220px;
+  }
+
+  .composer-modal__body {
+    padding: 14px;
+  }
+
+  .composer-modal__textarea {
+    min-height: 96px;
+  }
+
+  .edit-profile-modal {
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-xs);
+  }
+
+  .modal-card {
+    max-width: 100%;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-card__body {
+    max-height: none;
+    flex: 1;
+  }
+
+  /* Split-pane Lightbox stacks vertically on mobile */
+  .lightbox-backdrop {
+    align-items: center;
+    padding: 10px;
+  }
+
+  .lightbox-close {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
   }
 
   .lightbox-card {
     grid-template-columns: 1fr;
-    max-height: 92vh;
+    max-height: 90vh;
     overflow-y: auto;
+    border-radius: var(--radius-md);
   }
 
   .lightbox-card__media {
-    max-height: 55vh;
+    max-height: 45vh;
+  }
+
+  .lightbox-card__media img {
+    max-height: 45vh;
+  }
+
+  .lightbox-card__media--text {
+    padding: 24px 16px;
+  }
+
+  .lightbox-text-preview {
+    font-size: 1.05rem;
+  }
+
+  .lightbox-card__side {
+    max-height: none;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .lightbox-card__scroll {
+    max-height: 240px;
   }
 
   .toast-container {
     top: 66px;
     width: calc(100% - 24px);
+  }
+}
+
+/* Very small phones (320px–420px) */
+@media (max-width: 420px) {
+  .auth-card {
+    padding: 28px 20px 22px;
+  }
+
+  .avatar--profile {
+    width: 64px;
+    height: 64px;
+    font-size: 1.5rem;
+  }
+
+  .profile-tabs {
+    gap: 24px;
+  }
+
+  .feed-tab {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  .bottom-nav__item {
+    font-size: 0.64rem;
   }
 }

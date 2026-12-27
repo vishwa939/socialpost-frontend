@@ -903,14 +903,6 @@
   border-left: 1px solid var(--border);
 }
 
-.lightbox-card__header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-}
-
 .lightbox-card__scroll {
   flex: 1;
   overflow-y: auto;
