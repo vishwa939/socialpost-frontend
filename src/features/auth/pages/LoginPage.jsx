@@ -43,10 +43,8 @@ export default function LoginPage() {
       <div className="auth-stack">
         <div className="auth-card">
           <div className="auth-card__header">
-            <Link to="/" className="wordmark auth-wordmark">
-              SocialPost
-            </Link>
-            <h1>Login</h1>
+            <span className="wordmark auth-wordmark">SocialPost</span>
+            <h1>Sign in to continue</h1>
           </div>
 
           {error && <div className="alert alert--error">{error}</div>}
@@ -94,14 +92,6 @@ export default function LoginPage() {
               {submitting ? <Spinner size="sm" /> : 'Log In'}
             </button>
           </form>
-
-          <div className="auth-divider">
-            <span>or</span>
-          </div>
-
-          <p className="auth-inline-link">
-            <Link to="/">Continue browsing feed</Link>
-          </p>
         </div>
 
         <div className="auth-switch-card">

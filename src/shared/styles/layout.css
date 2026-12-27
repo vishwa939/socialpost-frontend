@@ -180,6 +180,19 @@
   gap: 10px;
 }
 
+.community-stats--single {
+  grid-template-columns: 1fr;
+}
+
+.right-panel__user-info {
+  text-decoration: none;
+}
+
+.right-panel__user-info:hover {
+  text-decoration: none;
+  opacity: 0.88;
+}
+
 .community-stat {
   background-color: var(--primary-soft);
   border-radius: var(--radius-sm);

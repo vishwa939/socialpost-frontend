@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
 import { useFeed } from '../hooks/useFeed.js';
 import { getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
@@ -16,9 +16,11 @@ import ImageLightbox from '../components/ImageLightbox.jsx';
 import '../styles/posts.css';
 
 export default function FeedPage() {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [composerOpen, setComposerOpen] = useState(false);
   const [lightboxPostId, setLightboxPostId] = useState(null);
+  const sentinelRef = useRef(null);
 
   const {
     posts,
@@ -38,9 +40,43 @@ export default function FeedPage() {
     updatePost,
     deletePost,
     toggleLike,
+    toggleSave,
     addComment,
     deleteComment,
   } = useFeed();
+
+  // Open composer when redirected from Profile with /?compose=1
+  useEffect(() => {
+    if (searchParams.get('compose') === '1') {
+      setComposerOpen(true);
+      searchParams.delete('compose');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  // Infinite scroll using IntersectionObserver (with Load More button fallback)
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasMore || loadingMore || loading) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadMore();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loading, loadMore]);
+
+  const handleHashtagClick = (tag) => {
+    setFilter('all');
+    setSearchInput(tag);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const activeLightboxPost = lightboxPostId
     ? posts.find((item) => item._id === lightboxPostId) || null
@@ -65,43 +101,26 @@ export default function FeedPage() {
             onSearchChange={setSearchInput}
           />
 
-          {isAuthenticated ? (
-            <button
-              type="button"
-              className="composer-trigger"
-              onClick={() => setComposerOpen(true)}
-            >
-              <span className="avatar-ring">
-                <span
-                  className="avatar avatar--sm"
-                  style={{ backgroundColor: getAvatarColor(user?.username) }}
-                >
-                  {getInitials(user?.username)}
-                </span>
+          <button
+            type="button"
+            className="composer-trigger"
+            onClick={() => setComposerOpen(true)}
+          >
+            <span className="avatar-ring">
+              <span
+                className="avatar avatar--sm"
+                style={{ backgroundColor: getAvatarColor(user?.username) }}
+              >
+                {getInitials(user?.username)}
               </span>
-              <span className="composer-trigger__text">
-                Share a photo or thought, {user?.username}...
-              </span>
-              <span className="composer-trigger__icon" aria-hidden="true">
-                <ImageIcon size={20} />
-              </span>
-            </button>
-          ) : (
-            <div className="guest-banner">
-              <div>
-                <h2>Welcome to SocialPost</h2>
-                <p>Log in or sign up to share posts, like, and comment.</p>
-              </div>
-              <div className="guest-banner__actions">
-                <Link to="/login" className="btn btn--ghost btn--sm">
-                  Log in
-                </Link>
-                <Link to="/signup" className="btn btn--primary btn--sm">
-                  Sign up
-                </Link>
-              </div>
-            </div>
-          )}
+            </span>
+            <span className="composer-trigger__text">
+              Share a photo or thought, {user?.username}...
+            </span>
+            <span className="composer-trigger__icon" aria-hidden="true">
+              <ImageIcon size={20} />
+            </span>
+          </button>
 
           {error && (
             <div className="alert alert--error feed-error">
@@ -125,13 +144,15 @@ export default function FeedPage() {
               <h3>
                 {debouncedSearch
                   ? 'No matching posts found'
-                  : filter === 'mine'
-                  ? 'You have not posted yet'
+                  : filter === 'saved'
+                  ? 'No saved posts yet'
                   : 'No posts yet'}
               </h3>
               <p>
                 {debouncedSearch
-                  ? 'Try a different keyword or username.'
+                  ? 'Try a different keyword, #hashtag, or username.'
+                  : filter === 'saved'
+                  ? 'Tap the bookmark icon on any post to save it here.'
                   : 'Be the first to share a photo or thought!'}
               </p>
             </div>
@@ -142,16 +163,18 @@ export default function FeedPage() {
                   key={post._id}
                   post={post}
                   onToggleLike={toggleLike}
+                  onToggleSave={toggleSave}
                   onAddComment={addComment}
                   onDeleteComment={deleteComment}
                   onUpdatePost={updatePost}
                   onDeletePost={deletePost}
                   onOpenLightbox={(postId) => setLightboxPostId(postId)}
+                  onHashtagClick={handleHashtagClick}
                 />
               ))}
 
               {hasMore ? (
-                <div className="feed-pagination">
+                <div className="feed-pagination" ref={sentinelRef}>
                   <button
                     type="button"
                     className="btn btn--ghost"
@@ -160,7 +183,7 @@ export default function FeedPage() {
                   >
                     {loadingMore ? (
                       <>
-                        <Spinner size="sm" /> Loading...
+                        <Spinner size="sm" /> Loading more...
                       </>
                     ) : (
                       `Load more posts (${posts.length} of ${totalPosts})`
@@ -176,7 +199,7 @@ export default function FeedPage() {
           )}
         </main>
 
-        <RightPanel totalPosts={totalPosts} loadedPosts={posts.length} />
+        <RightPanel totalPosts={totalPosts} />
       </div>
 
       <BottomNav
@@ -196,6 +219,7 @@ export default function FeedPage() {
           post={activeLightboxPost}
           onClose={() => setLightboxPostId(null)}
           onToggleLike={toggleLike}
+          onToggleSave={toggleSave}
           onAddComment={addComment}
           onDeleteComment={deleteComment}
         />

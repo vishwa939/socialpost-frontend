@@ -1,10 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import {
+  BookmarkIcon,
   FlameIcon,
   HomeIcon,
-  LogInIcon,
   LogOutIcon,
   MoonIcon,
   PlusSquareIcon,
@@ -13,30 +13,35 @@ import {
 } from './Icons.jsx';
 
 export default function Sidebar({ activeFilter = 'all', onSelectFilter, onOpenCreate }) {
-  const { isAuthenticated, logout } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const handleSelect = (nextFilter) => {
-    if (nextFilter === 'mine' && !isAuthenticated) {
-      navigate('/login');
-      return;
+  const isOnProfile = location.pathname.startsWith('/profile/');
+  const isMyProfile =
+    user && location.pathname.toLowerCase() === `/profile/${user.username.toLowerCase()}`;
+
+  const handleFeedSelect = (nextFilter) => {
+    if (onSelectFilter && !isOnProfile) {
+      onSelectFilter(nextFilter);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      navigate('/');
     }
-    onSelectFilter?.(nextFilter);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCreate = () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
+    if (onOpenCreate) {
+      onOpenCreate();
+    } else {
+      navigate('/?compose=1');
     }
-    onOpenCreate?.();
   };
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/login');
   };
 
   return (
@@ -54,35 +59,45 @@ export default function Sidebar({ activeFilter = 'all', onSelectFilter, onOpenCr
         <nav className="sidebar__nav">
           <button
             type="button"
-            className={`sidebar__link ${activeFilter === 'all' ? 'is-active' : ''}`}
-            onClick={() => handleSelect('all')}
+            className={`sidebar__link ${!isOnProfile && activeFilter === 'all' ? 'is-active' : ''}`}
+            onClick={() => handleFeedSelect('all')}
           >
-            <HomeIcon filled={activeFilter === 'all'} />
+            <HomeIcon filled={!isOnProfile && activeFilter === 'all'} />
             <span className="sidebar__label">Feed</span>
           </button>
 
           <button
             type="button"
-            className={`sidebar__link ${activeFilter === 'popular' ? 'is-active' : ''}`}
-            onClick={() => handleSelect('popular')}
+            className={`sidebar__link ${!isOnProfile && activeFilter === 'popular' ? 'is-active' : ''}`}
+            onClick={() => handleFeedSelect('popular')}
           >
-            <FlameIcon filled={activeFilter === 'popular'} />
+            <FlameIcon filled={!isOnProfile && activeFilter === 'popular'} />
             <span className="sidebar__label">Most Liked</span>
           </button>
 
           <button
             type="button"
-            className={`sidebar__link ${activeFilter === 'mine' ? 'is-active' : ''}`}
-            onClick={() => handleSelect('mine')}
+            className={`sidebar__link ${!isOnProfile && activeFilter === 'saved' ? 'is-active' : ''}`}
+            onClick={() => handleFeedSelect('saved')}
           >
-            <UserIcon filled={activeFilter === 'mine'} />
-            <span className="sidebar__label">My Posts</span>
+            <BookmarkIcon filled={!isOnProfile && activeFilter === 'saved'} />
+            <span className="sidebar__label">Saved</span>
           </button>
 
           <button type="button" className="sidebar__link" onClick={handleCreate}>
             <PlusSquareIcon />
             <span className="sidebar__label">Create Post</span>
           </button>
+
+          {user && (
+            <Link
+              to={`/profile/${user.username}`}
+              className={`sidebar__link ${isMyProfile ? 'is-active' : ''}`}
+            >
+              <UserIcon filled={Boolean(isMyProfile)} />
+              <span className="sidebar__label">Profile</span>
+            </Link>
+          )}
         </nav>
       </div>
 
@@ -94,17 +109,10 @@ export default function Sidebar({ activeFilter = 'all', onSelectFilter, onOpenCr
           </span>
         </button>
 
-        {isAuthenticated ? (
-          <button type="button" className="sidebar__link" onClick={handleLogout}>
-            <LogOutIcon />
-            <span className="sidebar__label">Log Out</span>
-          </button>
-        ) : (
-          <Link to="/login" className="sidebar__link">
-            <LogInIcon />
-            <span className="sidebar__label">Log In</span>
-          </Link>
-        )}
+        <button type="button" className="sidebar__link" onClick={handleLogout}>
+          <LogOutIcon />
+          <span className="sidebar__label">Log Out</span>
+        </button>
       </div>
     </aside>
   );

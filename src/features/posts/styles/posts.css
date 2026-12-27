@@ -169,6 +169,13 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.post-card__author:hover {
+  text-decoration: none;
+  opacity: 0.88;
 }
 
 .post-card__author-meta {
@@ -304,8 +311,89 @@
 .post-card__icon-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
   margin-bottom: 2px;
+}
+
+.post-card__icon-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-action.is-saved {
+  color: var(--primary);
+}
+
+.caption-author-link {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.caption-author-link:hover {
+  text-decoration: underline;
+  color: var(--text);
+}
+
+.hashtag-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hashtag-link:hover {
+  text-decoration: underline;
+}
+
+.comment-avatar-link {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.comment-item__author {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.comment-item__author:hover {
+  text-decoration: underline;
+  color: var(--text);
+}
+
+.lightbox-card__media--text {
+  background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+  padding: 36px;
+}
+
+.lightbox-text-preview {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+  text-align: center;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.lightbox-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+}
+
+.lightbox-card__header:hover {
+  text-decoration: none;
+  opacity: 0.88;
 }
 
 .icon-action {
@@ -733,6 +821,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  padding: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.likes-list__item:hover {
+  background-color: var(--surface-subtle);
+  text-decoration: none;
 }
 
 .likes-list__meta {

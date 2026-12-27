@@ -6,6 +6,7 @@ import {
   deletePostRequest,
   fetchPostsRequest,
   toggleLikeRequest,
+  toggleSaveRequest,
   updatePostRequest,
 } from '../api/postsApi.js';
 import { getErrorMessage } from '../../../shared/api/axiosClient.js';
@@ -30,6 +31,7 @@ export function useFeed() {
   const [error, setError] = useState('');
   const requestIdRef = useRef(0);
   const likingIdsRef = useRef(new Set());
+  const savingIdsRef = useRef(new Set());
 
   // Debounce search queries to avoid spamming the backend
   useEffect(() => {
@@ -189,25 +191,63 @@ export function useFeed() {
     [user, showToast]
   );
 
-  const addComment = useCallback(
-    async (postId, text) => {
-      const data = await addCommentRequest(postId, text);
+  const toggleSave = useCallback(
+    async (postId) => {
+      if (!user || savingIdsRef.current.has(postId)) return;
+      savingIdsRef.current.add(postId);
+
+      let prevSaved = false;
       setPosts((prev) =>
         prev.map((post) => {
           if (post._id !== postId) return post;
-          const nextComments = [...post.comments, data.comment];
-          return {
-            ...post,
-            comments: nextComments,
-            commentsCount: data.commentsCount,
-          };
+          prevSaved = Boolean(post.saved);
+          return { ...post, saved: !prevSaved };
         })
       );
-      showToast('Comment added.', 'success');
-      return data.comment;
+
+      try {
+        const data = await toggleSaveRequest(postId);
+        setPosts((prev) => {
+          if (filter === 'saved' && !data.saved) {
+            return prev.filter((item) => item._id !== postId);
+          }
+          return prev.map((post) =>
+            post._id === postId ? { ...post, saved: data.saved } : post
+          );
+        });
+        if (filter === 'saved' && !data.saved) {
+          setTotalPosts((prev) => Math.max(0, prev - 1));
+        }
+        showToast(data.saved ? 'Saved to bookmarks.' : 'Removed from saved.', 'info');
+      } catch (err) {
+        setPosts((prev) =>
+          prev.map((post) =>
+            post._id === postId ? { ...post, saved: prevSaved } : post
+          )
+        );
+        showToast(getErrorMessage(err, 'Could not save post.'), 'error');
+      } finally {
+        savingIdsRef.current.delete(postId);
+      }
     },
-    [showToast]
+    [user, filter, showToast]
   );
+
+  const addComment = useCallback(async (postId, text) => {
+    const data = await addCommentRequest(postId, text);
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post._id !== postId) return post;
+        const nextComments = [...post.comments, data.comment];
+        return {
+          ...post,
+          comments: nextComments,
+          commentsCount: data.commentsCount,
+        };
+      })
+    );
+    return data.comment;
+  }, []);
 
   const deleteComment = useCallback(
     async (postId, commentId) => {
@@ -246,6 +286,7 @@ export function useFeed() {
     updatePost,
     deletePost,
     toggleLike,
+    toggleSave,
     addComment,
     deleteComment,
   };

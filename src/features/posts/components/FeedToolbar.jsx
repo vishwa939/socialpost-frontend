@@ -64,11 +64,11 @@ export default function FeedToolbar({
         <button
           type="button"
           role="tab"
-          aria-selected={filter === 'mine'}
-          className={`feed-tab ${filter === 'mine' ? 'is-active' : ''}`}
-          onClick={() => handleTabClick('mine')}
+          aria-selected={filter === 'saved'}
+          className={`feed-tab ${filter === 'saved' ? 'is-active' : ''}`}
+          onClick={() => handleTabClick('saved')}
         >
-          My Posts
+          Saved
         </button>
       </div>
     </div>

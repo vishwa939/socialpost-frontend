@@ -1,8 +1,15 @@
 import axiosClient from '../../../shared/api/axiosClient.js';
 
-export async function fetchPostsRequest({ page = 1, limit = 10, filter = 'all', search = '' }) {
+export async function fetchPostsRequest({
+  page = 1,
+  limit = 10,
+  filter = 'all',
+  search = '',
+  username = '',
+}) {
   const params = { page, limit, filter };
   if (search.trim()) params.search = search.trim();
+  if (username.trim()) params.username = username.trim();
   const { data } = await axiosClient.get('/posts', { params });
   return data;
 }
@@ -26,6 +33,11 @@ export async function deletePostRequest(postId) {
 
 export async function toggleLikeRequest(postId) {
   const { data } = await axiosClient.patch(`/posts/${postId}/like`);
+  return data;
+}
+
+export async function toggleSaveRequest(postId) {
+  const { data } = await axiosClient.patch(`/posts/${postId}/save`);
   return data;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
 import { CloseIcon } from '../../../shared/components/Icons.jsx';
 
@@ -38,19 +39,25 @@ export default function LikesModal({ likes = [], onClose }) {
           ) : (
             <ul className="likes-list">
               {likes.map((username) => (
-                <li key={username} className="likes-list__item">
-                  <span className="avatar-ring">
-                    <span
-                      className="avatar avatar--sm"
-                      style={{ backgroundColor: getAvatarColor(username) }}
-                    >
-                      {getInitials(username)}
+                <li key={username}>
+                  <Link
+                    to={`/profile/${username}`}
+                    className="likes-list__item"
+                    onClick={onClose}
+                  >
+                    <span className="avatar-ring">
+                      <span
+                        className="avatar avatar--sm"
+                        style={{ backgroundColor: getAvatarColor(username) }}
+                      >
+                        {getInitials(username)}
+                      </span>
                     </span>
-                  </span>
-                  <div className="likes-list__meta">
-                    <span className="likes-list__name">{username}</span>
-                    <span className="likes-list__sub">Liked this post</span>
-                  </div>
+                    <div className="likes-list__meta">
+                      <span className="likes-list__name">{username}</span>
+                      <span className="likes-list__sub">View profile</span>
+                    </div>
+                  </Link>
                 </li>
               ))}
             </ul>

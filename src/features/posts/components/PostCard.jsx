@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
 import { useToast } from '../../../shared/context/ToastContext.jsx';
 import { formatTimeAgo, getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
 import { resolveMediaUrl } from '../../../shared/utils/mediaUrl.js';
+import { renderCaptionWithHashtags } from '../../../shared/utils/renderCaption.jsx';
 import { getErrorMessage } from '../../../shared/api/axiosClient.js';
 import {
+  BookmarkIcon,
   CommentIcon,
   HeartIcon,
   MoreHorizontalIcon,
+  ShareIcon,
 } from '../../../shared/components/Icons.jsx';
 import CommentSection from './CommentSection.jsx';
 import LikesModal from './LikesModal.jsx';
@@ -16,11 +19,13 @@ import LikesModal from './LikesModal.jsx';
 export default function PostCard({
   post,
   onToggleLike,
+  onToggleSave,
   onAddComment,
   onDeleteComment,
   onUpdatePost,
   onDeletePost,
   onOpenLightbox,
+  onHashtagClick,
 }) {
   const { user, isAuthenticated } = useAuth();
   const { showToast } = useToast();
@@ -121,10 +126,20 @@ export default function PostCard({
     }
   };
 
+  const handleCopyLink = async () => {
+    const shareUrl = `${window.location.origin}/profile/${encodeURIComponent(post.username)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Profile link copied!', 'success');
+    } catch {
+      showToast('Could not copy link.', 'error');
+    }
+  };
+
   return (
     <article className="post-card">
       <header className="post-card__header">
-        <div className="post-card__author">
+        <Link to={`/profile/${post.username}`} className="post-card__author">
           <span className="avatar-ring">
             <span
               className="avatar avatar--sm"
@@ -138,7 +153,7 @@ export default function PostCard({
             <span className="post-card__dot">•</span>
             <span className="post-card__time">{formatTimeAgo(post.createdAt)}</span>
           </div>
-        </div>
+        </Link>
 
         {isOwner && !isEditing && (
           <div className="post-menu" ref={menuRef}>
@@ -190,7 +205,7 @@ export default function PostCard({
 
       {!imageUrl && !isEditing && post.text && (
         <div className="post-card__text-only">
-          <p>{post.text}</p>
+          <p>{renderCaptionWithHashtags(post.text, onHashtagClick)}</p>
         </div>
       )}
 
@@ -225,22 +240,44 @@ export default function PostCard({
 
       <div className="post-card__body">
         <div className="post-card__icon-bar">
-          <button
-            type="button"
-            className={`icon-action ${isLiked ? 'is-liked' : ''}`}
-            onClick={handleLikeClick}
-            aria-label={isLiked ? 'Unlike post' : 'Like post'}
-          >
-            <HeartIcon size={24} filled={isLiked} />
-          </button>
-          <button
-            type="button"
-            className="icon-action"
-            onClick={handleCommentIconClick}
-            aria-label="Comment on post"
-          >
-            <CommentIcon size={23} />
-          </button>
+          <div className="post-card__icon-group">
+            <button
+              type="button"
+              className={`icon-action ${isLiked ? 'is-liked' : ''}`}
+              onClick={handleLikeClick}
+              aria-label={isLiked ? 'Unlike post' : 'Like post'}
+            >
+              <HeartIcon size={24} filled={isLiked} />
+            </button>
+            <button
+              type="button"
+              className="icon-action"
+              onClick={handleCommentIconClick}
+              aria-label="Comment on post"
+            >
+              <CommentIcon size={23} />
+            </button>
+            <button
+              type="button"
+              className="icon-action"
+              onClick={handleCopyLink}
+              aria-label="Copy link"
+              title="Copy link"
+            >
+              <ShareIcon size={21} />
+            </button>
+          </div>
+          {onToggleSave && (
+            <button
+              type="button"
+              className={`icon-action ${post.saved ? 'is-saved' : ''}`}
+              onClick={() => onToggleSave(post._id)}
+              aria-label={post.saved ? 'Remove bookmark' : 'Save post'}
+              title={post.saved ? 'Remove bookmark' : 'Save post'}
+            >
+              <BookmarkIcon size={22} filled={Boolean(post.saved)} />
+            </button>
+          )}
         </div>
 
         <button
@@ -253,7 +290,10 @@ export default function PostCard({
 
         {imageUrl && !isEditing && post.text && (
           <p className="post-card__caption">
-            <strong>{post.username}</strong> {post.text}
+            <Link to={`/profile/${post.username}`} className="caption-author-link">
+              {post.username}
+            </Link>{' '}
+            {renderCaptionWithHashtags(post.text, onHashtagClick)}
           </p>
         )}
 

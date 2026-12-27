@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
 import { formatTimeAgo, getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
 import { getErrorMessage } from '../../../shared/api/axiosClient.js';
@@ -31,15 +32,22 @@ export default function CommentSection({ post, onDeleteComment }) {
             const isOwner = user?.username === comment.username;
             return (
               <div key={comment._id} className="comment-item">
-                <span
-                  className="avatar avatar--xs"
-                  style={{ backgroundColor: getAvatarColor(comment.username) }}
-                >
-                  {getInitials(comment.username)}
-                </span>
+                <Link to={`/profile/${comment.username}`} className="comment-avatar-link">
+                  <span
+                    className="avatar avatar--xs"
+                    style={{ backgroundColor: getAvatarColor(comment.username) }}
+                  >
+                    {getInitials(comment.username)}
+                  </span>
+                </Link>
                 <div className="comment-item__body">
                   <p className="comment-item__text">
-                    <strong className="comment-item__author">{comment.username}</strong>{' '}
+                    <Link
+                      to={`/profile/${comment.username}`}
+                      className="comment-item__author"
+                    >
+                      {comment.username}
+                    </Link>{' '}
                     {comment.text}
                   </p>
                   <div className="comment-item__meta">

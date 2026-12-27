@@ -177,3 +177,32 @@ export function CheckIcon(props) {
     </BaseIcon>
   );
 }
+
+export function BookmarkIcon({ filled = false, ...props }) {
+  return (
+    <BaseIcon {...props} fill={filled ? 'currentColor' : 'none'}>
+      <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-4-6 4V4Z" />
+    </BaseIcon>
+  );
+}
+
+export function ShareIcon(props) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+      <path d="M16 6 12 2 8 6" />
+      <path d="M12 2v13" />
+    </BaseIcon>
+  );
+}
+
+export function GridIcon(props) {
+  return (
+    <BaseIcon {...props}>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </BaseIcon>
+  );
+}

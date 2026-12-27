@@ -1,66 +1,68 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext.jsx';
-import { FlameIcon, HomeIcon, PlusSquareIcon, UserIcon } from './Icons.jsx';
+import { BookmarkIcon, FlameIcon, HomeIcon, PlusSquareIcon, UserIcon } from './Icons.jsx';
 
 export default function BottomNav({ activeFilter = 'all', onSelectFilter, onOpenCreate }) {
-  const { isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const handleMineClick = () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    onSelectFilter?.('mine');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const isOnProfile = location.pathname.startsWith('/profile/');
 
-  const handleCreateClick = () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
+  const handleSelect = (nextFilter) => {
+    if (onSelectFilter && !isOnProfile) {
+      onSelectFilter(nextFilter);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      navigate('/');
     }
-    onOpenCreate?.();
   };
 
   return (
     <nav className="bottom-nav" aria-label="Mobile navigation">
       <button
         type="button"
-        className={`bottom-nav__item ${activeFilter === 'all' ? 'is-active' : ''}`}
-        onClick={() => {
-          onSelectFilter?.('all');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        className={`bottom-nav__item ${!isOnProfile && activeFilter === 'all' ? 'is-active' : ''}`}
+        onClick={() => handleSelect('all')}
       >
-        <HomeIcon size={22} filled={activeFilter === 'all'} />
+        <HomeIcon size={22} filled={!isOnProfile && activeFilter === 'all'} />
         <span>Feed</span>
       </button>
 
       <button
         type="button"
-        className={`bottom-nav__item ${activeFilter === 'popular' ? 'is-active' : ''}`}
-        onClick={() => {
-          onSelectFilter?.('popular');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        className={`bottom-nav__item ${!isOnProfile && activeFilter === 'popular' ? 'is-active' : ''}`}
+        onClick={() => handleSelect('popular')}
       >
-        <FlameIcon size={22} filled={activeFilter === 'popular'} />
-        <span>Most Liked</span>
+        <FlameIcon size={22} filled={!isOnProfile && activeFilter === 'popular'} />
+        <span>Top</span>
       </button>
 
-      <button type="button" className="bottom-nav__item" onClick={handleCreateClick}>
+      <button
+        type="button"
+        className="bottom-nav__item"
+        onClick={() => (onOpenCreate ? onOpenCreate() : navigate('/?compose=1'))}
+      >
         <PlusSquareIcon size={22} />
         <span>Create</span>
       </button>
 
       <button
         type="button"
-        className={`bottom-nav__item ${activeFilter === 'mine' ? 'is-active' : ''}`}
-        onClick={handleMineClick}
+        className={`bottom-nav__item ${!isOnProfile && activeFilter === 'saved' ? 'is-active' : ''}`}
+        onClick={() => handleSelect('saved')}
       >
-        <UserIcon size={22} filled={activeFilter === 'mine'} />
-        <span>{isAuthenticated ? 'Profile' : 'Log in'}</span>
+        <BookmarkIcon size={21} filled={!isOnProfile && activeFilter === 'saved'} />
+        <span>Saved</span>
+      </button>
+
+      <button
+        type="button"
+        className={`bottom-nav__item ${isOnProfile ? 'is-active' : ''}`}
+        onClick={() => user && navigate(`/profile/${user.username}`)}
+      >
+        <UserIcon size={22} filled={isOnProfile} />
+        <span>Profile</span>
       </button>
     </nav>
   );
