@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
 import { useToast } from '../../../shared/context/ToastContext.jsx';
-import { formatTimeAgo, getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
+import { formatTimeAgo } from '../../../shared/utils/formatTime.js';
 import { resolveMediaUrl } from '../../../shared/utils/mediaUrl.js';
 import { renderCaptionWithHashtags } from '../../../shared/utils/renderCaption.jsx';
 import { getErrorMessage } from '../../../shared/api/axiosClient.js';
+import Avatar from '../../../shared/components/Avatar.jsx';
 import {
   BookmarkIcon,
   CloseIcon,
@@ -102,14 +103,7 @@ export default function ImageLightbox({
             className="lightbox-card__header"
             onClick={onClose}
           >
-            <span className="avatar-ring">
-              <span
-                className="avatar avatar--sm"
-                style={{ backgroundColor: getAvatarColor(post.username) }}
-              >
-                {getInitials(post.username)}
-              </span>
-            </span>
+            <Avatar username={post.username} src={post.authorAvatar} size="sm" ring />
             <div>
               <div className="post-card__username">{post.username}</div>
               <div className="post-card__time">{formatTimeAgo(post.createdAt)}</div>

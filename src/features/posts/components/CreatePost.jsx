@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
-import { getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
 import { getErrorMessage } from '../../../shared/api/axiosClient.js';
+import Avatar from '../../../shared/components/Avatar.jsx';
 import { Spinner } from '../../../shared/components/Loader.jsx';
 import { CloseIcon, ImageIcon } from '../../../shared/components/Icons.jsx';
 
@@ -168,14 +168,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreatePost }) {
 
           <div className="composer-modal__body">
             <div className="composer-modal__author">
-              <span className="avatar-ring">
-                <span
-                  className="avatar avatar--sm"
-                  style={{ backgroundColor: getAvatarColor(user?.username) }}
-                >
-                  {getInitials(user?.username)}
-                </span>
-              </span>
+              <Avatar username={user?.username} src={user?.avatar} size="sm" ring />
               <span>{user?.username}</span>
             </div>
 

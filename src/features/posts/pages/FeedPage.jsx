@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
 import { useFeed } from '../hooks/useFeed.js';
-import { getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
+import Avatar from '../../../shared/components/Avatar.jsx';
 import Sidebar from '../../../shared/components/Sidebar.jsx';
 import RightPanel from '../../../shared/components/RightPanel.jsx';
 import Navbar from '../../../shared/components/Navbar.jsx';
@@ -106,14 +106,7 @@ export default function FeedPage() {
             className="composer-trigger"
             onClick={() => setComposerOpen(true)}
           >
-            <span className="avatar-ring">
-              <span
-                className="avatar avatar--sm"
-                style={{ backgroundColor: getAvatarColor(user?.username) }}
-              >
-                {getInitials(user?.username)}
-              </span>
-            </span>
+            <Avatar username={user?.username} src={user?.avatar} size="sm" ring />
             <span className="composer-trigger__text">
               Share a photo or thought, {user?.username}...
             </span>

@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext.jsx';
 import { useToast } from '../../../shared/context/ToastContext.jsx';
 import { getErrorMessage } from '../../../shared/api/axiosClient.js';
-import { getAvatarColor, getInitials } from '../../../shared/utils/formatTime.js';
 import { resolveMediaUrl } from '../../../shared/utils/mediaUrl.js';
 import {
   addCommentRequest,
@@ -12,11 +11,13 @@ import {
   toggleLikeRequest,
   toggleSaveRequest,
 } from '../../posts/api/postsApi.js';
-import { fetchProfileRequest, updateBioRequest } from '../api/profileApi.js';
+import { fetchProfileRequest } from '../api/profileApi.js';
 import Sidebar from '../../../shared/components/Sidebar.jsx';
 import Navbar from '../../../shared/components/Navbar.jsx';
 import BottomNav from '../../../shared/components/BottomNav.jsx';
+import Avatar from '../../../shared/components/Avatar.jsx';
 import ImageLightbox from '../../posts/components/ImageLightbox.jsx';
+import EditProfileModal from '../components/EditProfileModal.jsx';
 import { Spinner } from '../../../shared/components/Loader.jsx';
 import { BookmarkIcon, CommentIcon, GridIcon, HeartIcon } from '../../../shared/components/Icons.jsx';
 import '../../posts/styles/posts.css';
@@ -32,7 +33,8 @@ function formatJoinDate(dateInput) {
 
 export default function ProfilePage() {
   const { username } = useParams();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, updateUser } = useAuth();
   const { showToast } = useToast();
 
   const [profile, setProfile] = useState(null);
@@ -43,10 +45,7 @@ export default function ProfilePage() {
   const [posts, setPosts] = useState([]);
   const [postsLoading, setPostsLoading] = useState(true);
 
-  const [editingBio, setEditingBio] = useState(false);
-  const [bioDraft, setBioDraft] = useState('');
-  const [savingBio, setSavingBio] = useState(false);
-
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedPostId, setSelectedPostId] = useState(null);
 
   const isOwnProfile = Boolean(
@@ -56,7 +55,7 @@ export default function ProfilePage() {
   // Reset tab when switching between profiles
   useEffect(() => {
     setActiveTab('posts');
-    setEditingBio(false);
+    setEditModalOpen(false);
     setSelectedPostId(null);
   }, [username]);
 
@@ -68,10 +67,7 @@ export default function ProfilePage() {
       setProfileError('');
       try {
         const data = await fetchProfileRequest(username);
-        if (active) {
-          setProfile(data.profile);
-          setBioDraft(data.profile.bio || '');
-        }
+        if (active) setProfile(data.profile);
       } catch (err) {
         if (active) setProfileError(getErrorMessage(err, 'Could not load profile.'));
       } finally {
@@ -104,18 +100,33 @@ export default function ProfilePage() {
     if (!profileError) loadGridPosts();
   }, [loadGridPosts, profileError]);
 
-  const handleSaveBio = async (e) => {
-    e.preventDefault();
-    setSavingBio(true);
-    try {
-      const data = await updateBioRequest(bioDraft);
-      setProfile((prev) => (prev ? { ...prev, bio: data.profile.bio } : prev));
-      setEditingBio(false);
-      showToast('Bio updated.', 'success');
-    } catch (err) {
-      showToast(getErrorMessage(err, 'Could not update bio.'), 'error');
-    } finally {
-      setSavingBio(false);
+  const handleProfileSaved = (updatedProfile, { avatarOnly }) => {
+    const previousUsername = profile?.username;
+    setProfile((prev) => (prev ? { ...prev, ...updatedProfile } : updatedProfile));
+    updateUser({
+      username: updatedProfile.username,
+      displayName: updatedProfile.displayName,
+      avatar: updatedProfile.avatar,
+      bio: updatedProfile.bio,
+    });
+
+    if (avatarOnly) {
+      showToast(updatedProfile.avatar ? 'Profile photo updated.' : 'Profile photo removed.', 'success');
+      setPosts((prev) =>
+        prev.map((post) =>
+          String(post.author) === String(updatedProfile.id)
+            ? { ...post, authorAvatar: updatedProfile.avatar }
+            : post
+        )
+      );
+      return;
+    }
+
+    showToast('Profile updated!', 'success');
+    if (previousUsername && updatedProfile.username !== previousUsername) {
+      navigate(`/profile/${updatedProfile.username}`, { replace: true });
+    } else {
+      loadGridPosts();
     }
   };
 
@@ -221,29 +232,24 @@ export default function ProfilePage() {
             <>
               <section className="profile-header">
                 <div className="profile-avatar-wrap">
-                  <span className="avatar-ring profile-avatar-ring">
-                    <span
-                      className="avatar profile-avatar"
-                      style={{ backgroundColor: getAvatarColor(profile.username) }}
-                    >
-                      {getInitials(profile.username)}
-                    </span>
-                  </span>
+                  <Avatar
+                    username={profile.username}
+                    src={profile.avatar}
+                    size="profile"
+                    ring
+                  />
                 </div>
 
                 <div className="profile-info">
                   <div className="profile-top-row">
                     <h1 className="profile-username">{profile.username}</h1>
-                    {isOwnProfile && !editingBio && (
+                    {isOwnProfile && (
                       <button
                         type="button"
                         className="btn btn--ghost btn--sm"
-                        onClick={() => {
-                          setBioDraft(profile.bio || '');
-                          setEditingBio(true);
-                        }}
+                        onClick={() => setEditModalOpen(true)}
                       >
-                        Edit Bio
+                        Edit Profile
                       </button>
                     )}
                   </div>
@@ -262,42 +268,16 @@ export default function ProfilePage() {
                     </span>
                   </div>
 
-                  {editingBio ? (
-                    <form className="profile-bio-form" onSubmit={handleSaveBio}>
-                      <textarea
-                        value={bioDraft}
-                        onChange={(e) => setBioDraft(e.target.value)}
-                        placeholder="Write a short bio..."
-                        maxLength={160}
-                        rows={2}
-                      />
-                      <div className="profile-bio-form__footer">
-                        <span className="profile-bio-count">{bioDraft.length}/160</span>
-                        <div className="profile-bio-form__actions">
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            onClick={() => setEditingBio(false)}
-                            disabled={savingBio}
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="submit"
-                            className="btn btn--primary btn--sm"
-                            disabled={savingBio}
-                          >
-                            {savingBio ? 'Saving...' : 'Save'}
-                          </button>
-                        </div>
-                      </div>
-                    </form>
-                  ) : profile.bio ? (
+                  {profile.displayName && (
+                    <p className="profile-display-name">{profile.displayName}</p>
+                  )}
+
+                  {profile.bio ? (
                     <p className="profile-bio">{profile.bio}</p>
                   ) : (
                     isOwnProfile && (
                       <p className="profile-bio is-muted">
-                        Add a short bio to tell the community about yourself.
+                        Click Edit Profile to add a photo, display name, or bio.
                       </p>
                     )
                   )}
@@ -336,11 +316,7 @@ export default function ProfilePage() {
                 </div>
               ) : posts.length === 0 ? (
                 <div className="empty-state">
-                  <h3>
-                    {activeTab === 'saved'
-                      ? 'No saved posts yet'
-                      : 'No posts yet'}
-                  </h3>
+                  <h3>{activeTab === 'saved' ? 'No saved posts yet' : 'No posts yet'}</h3>
                   <p>
                     {activeTab === 'saved'
                       ? 'Tap the bookmark icon on any post to save it here.'
@@ -385,6 +361,13 @@ export default function ProfilePage() {
       </div>
 
       <BottomNav />
+
+      <EditProfileModal
+        isOpen={editModalOpen}
+        profile={profile}
+        onClose={() => setEditModalOpen(false)}
+        onSaved={handleProfileSaved}
+      />
 
       {selectedPost && (
         <ImageLightbox

@@ -226,6 +226,18 @@ img {
   border: 2px solid var(--surface);
 }
 
+.avatar-img {
+  object-fit: cover;
+  background-color: var(--surface-subtle);
+}
+
+.avatar--profile {
+  width: 108px;
+  height: 108px;
+  font-size: 2.4rem;
+  border-width: 4px;
+}
+
 .avatar--xs {
   width: 28px;
   height: 28px;

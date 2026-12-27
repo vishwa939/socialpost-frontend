@@ -73,6 +73,10 @@ export function AuthProvider({ children }) {
     clearSession();
   }, [clearSession]);
 
+  const updateUser = useCallback((partial) => {
+    setUser((prev) => (prev ? { ...prev, ...partial } : prev));
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -83,6 +87,7 @@ export function AuthProvider({ children }) {
         login,
         signup,
         logout,
+        updateUser,
       }}
     >
       {children}

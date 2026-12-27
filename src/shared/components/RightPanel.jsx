@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext.jsx';
-import { getAvatarColor, getInitials } from '../utils/formatTime.js';
+import Avatar from './Avatar.jsx';
 import { CheckIcon } from './Icons.jsx';
 
 export default function RightPanel({ totalPosts = 0 }) {
@@ -17,17 +17,10 @@ export default function RightPanel({ totalPosts = 0 }) {
       {user && (
         <div className="right-panel__user">
           <Link to={`/profile/${user.username}`} className="right-panel__user-info">
-            <span className="avatar-ring">
-              <span
-                className="avatar avatar--md"
-                style={{ backgroundColor: getAvatarColor(user.username) }}
-              >
-                {getInitials(user.username)}
-              </span>
-            </span>
+            <Avatar username={user.username} src={user.avatar} size="md" ring />
             <div style={{ minWidth: 0 }}>
-              <div className="right-panel__name">{user.username}</div>
-              <div className="right-panel__sub">View profile</div>
+              <div className="right-panel__name">{user.displayName || user.username}</div>
+              <div className="right-panel__sub">@{user.username}</div>
             </div>
           </Link>
           <button type="button" className="btn--text" onClick={handleLogout}>
